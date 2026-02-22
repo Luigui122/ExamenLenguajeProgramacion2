@@ -1,0 +1,41 @@
+package com.example.demo.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.demo.model.Cursos;
+import com.example.demo.repository.CursosRepository;
+
+
+@Service
+public class CursosService {
+	
+	@Autowired
+	private CursosRepository cursosRepository;
+		public List<Cursos> getCursosListAll(){
+			return cursosRepository.findAll();}		
+		
+		
+		public Cursos register(Cursos cursos) {
+			return cursosRepository.save(cursos);	
+		}
+		
+	public Cursos update(Cursos cursos) {
+		
+		return cursosRepository.save(cursos);
+	}
+		public void delete(Long id) {
+			cursosRepository.deleteById(id);
+		} 
+		
+		public Cursos getCursosById(Long id) {
+			
+			return cursosRepository.findById(id).orElse(null);	
+	}
+	
+	
+	
+
+}

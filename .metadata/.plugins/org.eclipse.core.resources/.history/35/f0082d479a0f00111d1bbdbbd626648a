@@ -1,0 +1,91 @@
+package com.example.demo.controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.example.demo.model.Cursos;
+import com.example.demo.service.CursosService;
+
+
+
+@Controller
+@RequestMapping("/cursos")
+public class CursosController {
+
+	@Autowired
+	private CursosService cursosService;
+	@GetMapping("/list")
+	public String list(Model model) {
+		
+		List<Cursos> listCursos = cursosService.getCursosListAll();
+	
+		
+		model.addAttribute("cursos", listCursos);
+	
+		
+		return "cursosList";
+	}
+	
+	@GetMapping("/register")
+	public String register() {
+		
+		return "cursosRegistrar";
+	}
+	
+	@PostMapping("/register")
+	public String registerCursos(@RequestParam("nombreCursos") String nombre, int creditos,String docente, Model model) {
+	
+		Cursos cursos = new Cursos();
+		cursos.setNombre(nombre);
+		cursos.setCreditos(creditos);
+		cursos.setDocente(docente);
+		cursosService.register(cursos);
+		List<Cursos> listCursos = cursosService.getCursosListAll();
+		model.addAttribute("cursos", listCursos);
+		return "cursosList";
+		
+	}
+	
+	@GetMapping("/edit/{id}")
+	public String getCursos(@PathVariable Long id, Model model) {
+		Cursos cursos = cursosService.getCursosById(id);
+		model.addAttribute("cursos", cursos);
+		return "cursosEditar";
+		
+	}
+	
+	@PostMapping("/edit")
+	public String updateCursos(@RequestParam("id") Long id,
+			@RequestParam("nombreCursos") String nombre,@RequestParam("nombreCreditos") int creditos,@RequestParam("nombreDocente") String docente,  Model model) {
+
+		Cursos curso = cursosService.getCursosById(id);
+		curso.setNombre(nombre);
+		curso.setCreditos(creditos);
+		curso.setDocente(docente);
+		cursosService.update(curso);
+		List<Cursos> listCursos = cursosService.getCursosListAll();
+		model.addAttribute("cursos",listCursos);
+		return "cursosList";
+		
+	}
+	
+	@GetMapping("/eliminar/{id}")
+	public String eliminar(@PathVariable Long id, Model model){
+		
+		cursosService.delete(id);
+		List<Cursos> listCursos = cursosService.getCursosListAll();
+		model.addAttribute("cursos",listCursos);
+		return "cursosList";
+	}
+	
+	
+	
+}
