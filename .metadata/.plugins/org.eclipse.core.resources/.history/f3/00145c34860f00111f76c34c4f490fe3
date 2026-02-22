@@ -1,0 +1,104 @@
+package com.example.demo.controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.example.demo.model.Pelicula;
+import com.example.demo.service.PeliculaService;
+
+
+
+@Controller
+@RequestMapping("/pelicula")
+public class PeliculaController {
+	
+	@Autowired
+	private PeliculaService peliculaService;
+	@GetMapping("/list")
+	public String list(Model model) {
+
+        List<Pelicula> listPelicula = peliculaService.getPeliculaListAll();
+        model.addAttribute("pelicula", listPelicula);
+
+        return "peliculasList";
+    }
+
+    @GetMapping("/register")
+    public String register() {
+        return "peliculasRegistrar";
+    }
+
+    @PostMapping("/register")
+    public String registerPelicula(
+            @RequestParam("nombre") String nombre,
+            @RequestParam("director") String director,
+            @RequestParam("fechaEstreno") Date fechaEstreno,
+            @RequestParam("idGenero") int idGenero,
+            Model model) {
+
+        Pelicula pelicula = new Pelicula();
+        pelicula.setNombre(nombre);
+        pelicula.setDirector(director);
+        pelicula.setFechaEstreno(fechaEstreno);
+        pelicula.setIdGenero(idGenero);
+
+        peliculaService.register(pelicula);
+
+        List<Pelicula> listPeliculas = peliculaService.getPeliculasListAll();
+        model.addAttribute("peliculas", listPeliculas);
+
+        return "peliculasList";
+    }
+
+    @GetMapping("/edit/{id}")
+    public String getPelicula(@PathVariable Long id, Model model) {
+
+        Pelicula pelicula = peliculaService.getPeliculaById(id);
+        model.addAttribute("pelicula", pelicula);
+
+        return "peliculasEditar";
+    }
+
+    @PostMapping("/edit")
+    public String updatePelicula(
+            @RequestParam("id") Long id,
+            @RequestParam("nombre") String nombre,
+            @RequestParam("director") String director,
+            @RequestParam("fechaEstreno") Date fechaEstreno,
+            @RequestParam("idGenero") int idGenero,
+            Model model) {
+
+        Pelicula pelicula = peliculaService.getPeliculaById(id);
+        pelicula.setNombre(nombre);
+        pelicula.setDirector(director);
+        pelicula.setFechaEstreno(fechaEstreno);
+        pelicula.setIdGenero(idGenero);
+
+        peliculaService.update(pelicula);
+
+        List<Pelicula> listPeliculas = peliculaService.getPeliculasListAll();
+        model.addAttribute("peliculas", listPeliculas);
+
+        return "peliculasList";
+    }
+
+    @GetMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id, Model model) {
+
+        peliculaService.delete(id);
+
+        List<Pelicula> listPeliculas = peliculaService.getPeliculasListAll();
+        model.addAttribute("peliculas", listPeliculas);
+
+        return "peliculasList";
+    }
+	
+	
+
+
+}
